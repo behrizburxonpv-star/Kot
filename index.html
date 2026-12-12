@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UZBEKISTAN TAXI 3D - Real Simulyator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0c10;
+            color: #fff;
+        }
+
+        #game-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* ================= ASOSIY MENYU DIZAYNI (O'ZGACHA PREMIUM USLUB) ================= */
+        #main-menu {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: radial-gradient(circle at 70% 50%, rgba(15, 23, 42, 0.25) 0%, rgba(9, 13, 22, 0.88) 70%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 24px;
+            transition: opacity 0.4s ease;
+        }
+
+        .menu-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: #050a14;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            width: fit-content;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+        }
+
+        .game-title {
+            font-size: clamp(26px, 4vw, 44px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .game-title span {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .taxi-checker {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .taxi-checker div {
+            width: 14px;
+            height: 6px;
+            background: #fbbf24;
+            border-radius: 2px;
+        }
+        .taxi-checker div:nth-child(even) {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .top-right-widgets {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .glass-pill {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .icon-btn-top {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 10px 14px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            transition: transform 0.15s, border-color 0.2s;
+        }
+
+        .icon-btn-top:hover {
+            transform: translateY(-2px);
+            border-color: #fbbf24;
+        }
+
+        .menu-center {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: auto 0;
+        }
+
+        .left-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 340px;
+            max-width: 90vw;
+        }
+
+        .btn-play-main {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fde047 100%);
+            color: #090d16;
+            border: none;
+            border-radius: 20px;
+            padding: 18px 24px;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.45);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn-play-main:active {
+            transform: scale(0.97);
+        }
+
+        .grid-3-btns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .card-btn {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 14px 8px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 11px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .card-btn:hover {
+            border-color: #38bdf8;
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .card-btn.accent-green {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(6, 78, 59, 0.75));
+            border-color: rgba(52, 211, 153, 0.4);
+        }
+
+        .card-btn.accent-gold {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.28), rgba(120, 53, 15, 0.75));
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+
+        .badge-hot {
+            position: absolute;
+            top: -7px;
+            right: -5px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 900;
+        }
+
+        .row-2-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .wide-btn {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 13px 16px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .wide-btn.blue-grad {
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            border: none;
+        }
+
+        .wide-btn.purple-grad {
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            border: none;
+            justify-content: space-between;
+        }
+
+        .right-info-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 290px;
+        }
+
+        .promo-banner-card {
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.85), rgba(154, 52, 18, 0.85));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 146, 60, 0.5);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 10px 25px rgba(234, 88, 12, 0.25);
+        }
+
+        .menu-bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ================= MODALLAR (AVTOSALON, PROMOKOD, SOZLAMALAR, XARITA) ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(5, 8, 15, 0.85);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 12px;
+        }
+
+        .close-modal {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .car-item {
+            background: #1f2937;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .car-item.selected {
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.1);
+        }
+
+        .btn-action {
+            background: #fbbf24;
+            color: #090d16;
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .input-dark {
+            width: 100%;
+            background: #1f2937;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .region-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .region-btn {
+            background: #1f2937;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .region-btn:hover {
+            border-color: #38bdf8;
+        }
+
+        /* ================= O'YIN HUD (HAYDASH INTERFEYSI) ================= */
+        #game-hud {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            display: none;
+        }
+
+        .hud-interactive {
+            pointer-events: auto;
+        }
+
+        /* Yuqori HUD paneli */
+        .hud-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .hud-card {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Taksometr va Zakaz paneli */
+        .order-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
+            border: 1px solid #fbbf24;
+            border-radius: 18px;
+            padding: 10px 16px;
+            min-width: 260px;
+            max-width: 340px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+
+        /* Real Mini-Xarita (Radar / GPS) */
+        .minimap-wrapper {
+            position: relative;
+            width: 155px;
+            height: 155px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: #1e293b;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+
+        #minimap-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .minimap-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(9, 13, 22, 0.85);
+            font-size: 9px;
+            padding: 4px 6px;
+            text-align: center;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        /* Salon ichidagi YouTube Monitor oynasi */
+        #car-monitor-overlay {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 310px;
+            background: #090d16;
+            border: 3px solid #334155;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+            display: none;
+            z-index: 25;
+        }
+
+        .monitor-bar {
+            background: #1e293b;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Pastki boshqaruv tugmalari (Rul, Gaz, Tormoz, Pavarotnik, PRND) */
+        .hud-bottom {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .steer-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .ctrl-btn:active, .ctrl-btn.active {
+            background: rgba(251, 191, 36, 0.35);
+            border-color: #fbbf24;
+            transform: scale(0.95);
+        }
+
+        .center-dashboard {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 22px;
+            padding: 10px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .turn-signals {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .sig-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #94a3b8;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .sig-btn.blinking {
+            background: #22c55e;
+            color: #052e16;
+            border-color: #4ade80;
+            box-shadow: 0 0 15px #22c55e;
+        }
+
+        .sig-btn.hazard-blinking {
+            background: #ef4444;
+            color: #fff;
+            border-color: #f87171;
+            box-shadow: 0 0 15px #ef4444;
+        }
+
+        .speed-readout {
+            font-size: 26px;
+            font-weight: 900;
+            color: #fbbf24;
+            line-height: 1;
+        }
+
+        .fuel-bar-bg {
+            width: 140px;
+            height: 7px;
+            background: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .fuel-bar-fill {
+            height: 100%;
+            width: 85%;
+            background: linear-gradient(90deg, #22c55e, #38bdf8);
+        }
+
+        .pedal-group {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .pedal-brake {
+            width: 58px;
+            height: 72px;
+            border-radius: 16px;
+            background: rgba(239, 68, 68, 0.35);
+            border: 2px solid #ef4444;
+            color: #fff;
+            font-weight: 900;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .pedal-gas {
+            width: 64px;
+            height: 92px;
+            border-radius: 18px;
+            background: rgba(34, 197, 94, 0.35);
+            border: 2px solid #22c55e;
+            color: #fff;
+            font-weight: 900;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Bildirishnoma (Shtraf, Zakaz, Zaprafka) */
+        #toast-alert {
+            position: fixed;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #fbbf24;
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 13px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .right-info-cards { display: none; }
+            .left-controls { width: 100%; max-width: 330px; }
+            .minimap-wrapper { width: 120px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<!-- BILDIRISHNOMA -->
+<div id="toast-alert"></div>
+
+<!-- ================= ASOSIY MENYU ================= -->
+<div id="main-menu">
+    <div class="menu-top-bar">
+        <div class="logo-area">
+            <span class="logo-badge">O'ZBEKISTON 3D DUNYOSI</span>
+            <h1 class="game-title">TAXI <span>UZBEKISTAN</span></h1>
+            <div class="taxi-checker">
+                <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            </div>
+            <span style="font-size: 11px; color: #cbd5e1; margin-top: 4px;">12 Viloyat • Uzoq trassalar • Real Salon & YPX</span>
+        </div>
+
+        <div class="top-right-widgets">
+            <button class="icon-btn-top" onclick="openModal('modal-promo')">
+                <span style="font-size: 18px; color: #fbbf24;">🎟️</span>
+                <span>PROMOKOD</span>
+            </button>
+            <button class="icon-btn-top" onclick="openModal('modal-youtube')">
+                <span style="font-size: 18px; color: #ef4444;">📺</span>
+                <span>SALON TV</span>
+            </button>
+            <button class="icon-btn-top" onclick="openModal('modal-settings')">
+                <span style="font-size: 18px; color: #38bdf8;">🌦️</span>
+                <span>4 FASL</span>
+            </button>
+            <div class="glass-pill">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f59e0b); display: flex; align-items: center; justify-content: center; color: #000; font-weight: 900;">UZ</div>
+                <div>
+                    <div style="font-size: 12px; font-weight: 800;">Haydovchi #077</div>
+                    <div style="font-size: 10px; color: #38bdf8;" id="menu-current-region">📍 Samarqand viloyati</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-center">
+        <div class="left-controls">
+            <button class="btn-play-main" onclick="startGame()">
+                <span>▶</span> O'YNASH
+            </button>
+
+            <div class="grid-3-btns">
+                <button class="card-btn" onclick="openModal('modal-salon')">
+                    <span style="font-size: 22px;">🚘</span>
+                    <span>AVTOSALON</span>
+                </button>
+                <button class="card-btn accent-green" onclick="openModal('modal-regions')">
+                    <span style="font-size: 22px;">🗺️</span>
+                    <span>VILOYATLAR</span>
+                </button>
+                <button class="card-btn accent-gold" onclick="openModal('modal-promo')">
+                    <span class="badge-hot">BONUS</span>
+                    <span style="font-size: 22px;">🎁</span>
+                    <span>PROMOKOD</span>
+                </button>
+            </div>
+
+            <div class="row-2-btns">
+                <button class="wide-btn" onclick="openModal('modal-settings')">
+                    <span>⚙️</span> SOZLAMALAR & FASL
+                </button>
+                <button class="wide-btn blue-grad" onclick="cycleCarColor()">
+                    <span>🎨</span> RANGNI O'ZGARTIRISH
+                </button>
+            </div>
+
+            <button class="wide-btn purple-grad" onclick="openModal('modal-youtube')">
+                <span>📺 Salon Monitoriga YouTube qo'yish</span>
+                <span style="font-size: 11px; opacity: 0.9;">Sozlash ›</span>
+            </button>
+        </div>
+
+        <div class="right-info-cards">
+            <div class="promo-banner-card">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 26px;">🔥</span>
+                    <div>
+                        <div style="font-weight: 900; font-size: 14px;">Viloyatlararo Reyslar</div>
+                        <div style="font-size: 11px; opacity: 0.9;">+25% yo'l haqi • Metan & Propan zapravkalar tayyor!</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-pill" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <div style="font-size: 11px; color: #94a3b8; font-weight: 700;">JO'NATILGAN XABAR</div>
+                <div style="font-size: 12px; font-weight: 700; color: #fbbf24;">🏆 O'zbekiston bo'ylab sayohat!</div>
+                <div style="font-size: 11px; color: #cbd5e1;">Yo'l qoidalariga rioya qiling: YPX postlari va radarlar ishlamoqda.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-bottom-bar">
+        <div class="stats-row">
+            <div class="stat-chip" style="color: #fbbf24;">💰 <span id="ui-money">63 167 000</span> so'm</div>
+            <div class="stat-chip" style="color: #4ade80;">⭐ <span id="ui-rating">4.92</span></div>
+            <div class="stat-chip" style="color: #38bdf8;">🚕 <span id="ui-trips">18</span> buyurtma</div>
+            <div class="stat-chip">🚘 <span id="ui-car-name">Chevrolet Cobalt LTZ</span></div>
+        </div>
+        <div style="font-size: 10px; color: #64748b;">O'zbekiston 3D Taksi Simulyatori • V2.5</div>
+    </div>
+</div>
+
+<!-- ================= O'YIN ICHIDAGI HUD ================= -->
+<div id="game-hud">
+    <div class="hud-top">
+        <!-- Chap yuqori: Pul, Viloyat va Menyu tugmasi -->
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="hud-card hud-interactive">
+                <button onclick="exitToMenu()" style="background: #ef4444; border: none; color: #fff; padding: 6px 10px; border-radius: 10px; font-weight: 800; cursor: pointer;">☰ MENYU</button>
+                <div>
+                    <div style="font-weight: 900; font-size: 14px; color: #fbbf24;"><span id="hud-money">63 167 000</span> so'm</div>
+                    <div style="font-size: 11px; color: #38bdf8;" id="hud-location">📍 Samarqand • Gagarin ko'chasi</div>
+                </div>
+            </div>
+
+            <!-- Taksometr / Zakaz ekrani -->
+            <div class="order-panel hud-interactive" id="taxi-order-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <span style="font-size: 10px; font-weight: 900; color: #fbbf24; letter-spacing: 1px;" id="order-status-badge">🟡 YANGI BUYURTMA</span>
+                    <span style="font-size: 11px; font-weight: 800; color: #4ade80;" id="order-price">+45 000 so'm</span>
+                </div>
+                <div style="font-size: 13px; font-weight: 800;" id="order-route">Samarqand → Navoiy trassasi</div>
+                <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;" id="order-hint">Yo'lovchi oldiga boring (Yashil belgi)</div>
+            </div>
+        </div>
+
+        <!-- O'ng yuqori: Real Xarita va Kamera/Monitor tugmalari -->
+        <div style="display: flex; gap: 10px; align-items: flex-start;">
+            <div style="display: flex; flex-direction: column; gap: 8px;" class="hud-interactive">
+                <button class="icon-btn-top" onclick="toggleCameraView()" title="Salon / Tashqi kamera">
+                    <span style="font-size: 16px;">🎥</span>
+                    <span id="cam-mode-text">SALON</span>
+                </button>
+                <button class="icon-btn-top" onclick="toggleCarMonitor()" title="Salon Monitori (YouTube)">
+                    <span style="font-size: 16px; color: #ef4444;">📺</span>
+                    <span>MONITOR</span>
+                </button>
+                <button class="icon-btn-top" onclick="refuelCar()" title="Zapravka qilish">
+                    <span style="font-size: 16px; color: #22c55e;">⛽</span>
+                    <span>ZAPRAVKA</span>
+                </button>
+            </div>
+
+            <div class="minimap-wrapper hud-interactive" onclick="openModal('modal-regions')">
+                <canvas id="minimap-canvas" width="160" height="160"></canvas>
+                <div class="minimap-label" id="minimap-region-text">SAMARQAND GPS</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salon Monitori (YouTube Video) -->
+    <div id="car-monitor-overlay" class="hud-interactive">
+        <div class="monitor-bar">
+            <span>📺 SALON MULTIMEDIA (YT)</span>
+            <button onclick="toggleCarMonitor()" style="background: #ef4444; border: none; color: #fff; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-weight: 800;">X</button>
+        </div>
+        <div id="yt-player-container" style="width: 100%; height: 175px; background: #000; display: flex; align-items: center; justify-content: center;">
+            <iframe id="yt-iframe" width="100%" height="175" src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+        <div style="padding: 8px; display: flex; gap: 6px; background: #0f172a;">
+            <input type="text" id="hud-yt-input" placeholder="YouTube silka tashlang..." style="flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 6px 8px; border-radius: 8px; font-size: 11px;">
+            <button onclick="loadYoutubeFromInput('hud-yt-input')" style="background: #ef4444; color: #fff; border: none; border-radius: 8px; padding: 0 10px; font-weight: 800; font-size: 11px; cursor: pointer;">QO'YISH</button>
+        </div>
+    </div>
+
+    <!-- Pastki haydash boshqaruvi -->
+    <div class="hud-bottom">
+        <!-- Chap/O'ng Rul tugmalari -->
+        <div class="steer-group hud-interactive">
+            <button class="ctrl-btn" id="btn-left">◀</button>
+            <button class="ctrl-btn" id="btn-right">▶</button>
+        </div>
+
+        <!-- Markaziy spidometr, Pavarotniklar, Yoqilg'i -->
+        <div class="center-dashboard hud-interactive">
+            <div class="turn-signals">
+                <button class="sig-btn" id="sig-left" onclick="toggleSignal('left')">⬅</button>
+                <button class="sig-btn" id="sig-hazard" onclick="toggleSignal('hazard')">⚠</button>
+                <button class="sig-btn" id="sig-right" onclick="toggleSignal('right')">➡</button>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 6px;">
+                <span class="speed-readout" id="hud-speed">0</span>
+                <span style="font-size: 11px; color: #94a3b8; font-weight: 700;">KM/SOAT</span>
+                <span style="font-size: 11px; background: #ef4444; padding: 2px 6px; border-radius: 6px; font-weight: 900; margin-left: 6px;" id="speed-limit-sign">60</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700;">
+                <span id="fuel-type-label" style="color: #38bdf8;">METAN</span>
+                <div class="fuel-bar-bg">
+                    <div class="fuel-bar-fill" id="fuel-bar"></div>
+                </div>
+                <span id="fuel-percent">85%</span>
+            </div>
+        </div>
+
+        <!-- Gaz va Tormoz pedallari -->
+        <div class="pedal-group hud-interactive">
+            <button class="pedal-brake" id="btn-brake">TORMOZ<br>/ ORQA</button>
+            <button class="pedal-gas" id="btn-gas">GAZ</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODALLAR ================= -->
+<!-- 1. AVTOSALON -->
+<div class="modal-overlay" id="modal-salon">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>🚘 O'ZBEKISTON AVTOSALONI</h3>
+            <button class="close-modal" onclick="closeModals()">X</button>
+        </div>
+        <div class="car-grid" id="salon-list"></div>
+    </div>
+</div>
+
+<!-- 2. VILOYATLAR VA DUNYO XARITASI -->
+<div class="modal-overlay" id="modal-regions">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>🗺️ VILOYATLAR VA SHAHARLAR XARITASI</h3>
+            <button class="close-modal" onclick="closeModals()">X</button>
+        </div>
+        <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Barcha viloyatlar yagona keng 3D dunyoga ulangan. Istalgan viloyat markaziga tezkor o'tishingiz yoki trassa bo'ylab haydab borishingiz mumkin:</p>
+        <div class="region-grid" id="regions-list"></div>
+    </div>
+</div>
+
+<!-- 3. PROMOKOD -->
+<div class="modal-overlay" id="modal-promo">
+    <div class="modal-box" style="max-width: 420px;">
+        <div class="modal-header">
+            <h3>🎁 PROMOKOD KIRITISH</h3>
+            <button class="close-modal" onclick="closeModals()">X</button>
+        </div>
+        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px;">Maxsus kodlarni kiriting va hisobingizni to'ldiring (Masalan: <b>UZB2027</b>, <b>SAMARQAND</b>, <b>TAXI777</b>):</p>
+        <input type="text" id="promo-input" class="input-dark" placeholder="Promokodni yozing...">
+        <button class="btn-action" style="width: 100%;" onclick="redeemPromo()">FAOLLASHTIRISH</button>
+    </div>
+</div>
+
+<!-- 4. SOZLAMALAR & 4 FASL OB-HAVO -->
+<div class="modal-overlay" id="modal-settings">
+    <div class="modal-box" style="max-width: 460px;">
+        <div class="modal-header">
+            <h3>🌦️ 4 FASL OB-HAVO VA SOZLAMALAR</h3>
+            <button class="close-modal" onclick="closeModals()">X</button>
+        </div>
+        <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Fasl va ob-havoni tanlang:</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+            <button class="card-btn" onclick="setSeason('winter')">❄️ QISH (Qor yog'adi)</button>
+            <button class="card-btn" onclick="setSeason('spring')">🌸 BAHOR (Ochiq havo)</button>
+            <button class="card-btn" onclick="setSeason('summer')">☀️ YOZ (Issiq quyosh)</button>
+            <button class="card-btn" onclick="setSeason('autumn')">🌧️ KUZ (Yomg'ir)</button>
+        </div>
+    </div>
+</div>
+
+<!-- 5. YOUTUBE SALON MONITORI SOZLAMASI -->
+<div class="modal-overlay" id="modal-youtube">
+    <div class="modal-box" style="max-width: 460px;">
+        <div class="modal-header">
+            <h3>📺 SALON MONITORIGA YOUTUBE QO'YISH</h3>
+            <button class="close-modal" onclick="closeModals()">X</button>
+        </div>
+        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px;">YouTube video havolasini (silkasini) kiriting. O'yin ichida salon monitorida shu video chiqadi:</p>
+        <input type="text" id="menu-yt-input" class="input-dark" placeholder="https://www.youtube.com/watch?v=...">
+        <button class="btn-action" style="width: 100%; background: #ef4444; color: #fff;" onclick="loadYoutubeFromInput('menu-yt-input')">MONITORGA ULASH</button>
+    </div>
+</div>
+
+<script>
+// ================= O'YIN HOLATI VA MA'LUMOTLARI =================
+const gameState = {
+    money: 63167000,
+    rating: 4.92,
+    trips: 18,
+    selectedCarIndex: 0,
+    carColor: 0x991b1b, // Rasmdagidek to'q qizil (Bordo)
+    season: 'winter',   // winter, spring, summer, autumn
+    currentRegion: "Samarqand viloyati",
+    isPlaying: false,
+    cameraMode: 'third', // 'third' yoki 'interior'
+    fuel: 85,
+    speed: 0,
+    maxSpeed: 160,
+    steering: 0,
+    signalLeft: false,
+    signalRight: false,
+    hazard: false,
+    blinkTimer: 0,
+    blinkState: false,
+    usedPromos: [],
+    fineCooldown: 0
+};
+
+const CARS = [
+    { name: "Chevrolet Cobalt LTZ", price: 0, maxSpd: 165, fuelType: "METAN", color: 0x991b1b, owned: true },
+    { name: "Chevrolet Gentra L-Style", price: 15000000, maxSpd: 175, fuelType: "PROPAN", color: 0x1e293b, owned: false },
+    { name: "Chevrolet Malibu 2 Turbo", price: 38000000, maxSpd: 210, fuelType: "BENZIN 95", color: 0x0f172a, owned: false },
+    { name: "BYD Song Plus Champion", price: 45000000, maxSpd: 195, fuelType: "ELEKTRO", color: 0x38bdf8, owned: false },
+    { name: "Chevrolet Tahoe RST", price: 95000000, maxSpd: 205, fuelType: "BENZIN 95", color: 0x111827, owned: false }
+];
+
+// O'zbekiston viloyatlari va ularning 3D dunyodagi koordinatalari (juda keng xarita)
+const REGIONS = [
+    { name: "Samarqand viloyati", city: "Samarqand sh.", x: 0, z: 0, limit: 60 },
+    { name: "Toshkent shahri", city: "Chilonzor / Yunusobod", x: 0, z: -1200, limit: 60 },
+    { name: "Toshkent viloyati", city: "Chirchiq / Angren", x: 400, z: -1000, limit: 70 },
+    { name: "Jizzax viloyati", city: "Jizzax sh. / G'allaorol", x: 0, z: -600, limit: 70 },
+    { name: "Sirdaryo viloyati", city: "Guliston sh.", x: -350, z: -850, limit: 70 },
+    { name: "Navoiy viloyati", city: "Navoiy sh. / Zarafshon", x: -700, z: 100, limit: 70 },
+    { name: "Buxoro viloyati", city: "Buxoro sh. / G'ijduvon", x: -1300, z: 300, limit: 60 },
+    { name: "Qashqadaryo viloyati", city: "Qarshi sh. / Shahrisabz", x: -200, z: 750, limit: 70 },
+    { name: "Surxondaryo viloyati", city: "Termiz sh. / Denov", x: -250, z: 1450, limit: 70 },
+    { name: "Farg'ona viloyati", city: "Farg'ona / Qo'qon", x: 950, z: -1150, limit: 60 },
+    { name: "Andijon viloyati", city: "Andijon sh. / Asaka", x: 1450, z: -1200, limit: 60 },
+    { name: "Namangan viloyati", city: "Namangan sh. / Chust", x: 1200, z: -1450, limit: 60 },
+    { name: "Xorazm viloyati", city: "Urganch sh. / Xiva", x: -1950, z: -400, limit: 60 },
+    { name: "Qoraqalpog'iston", city: "Nukus sh. / Mo'ynoq", x: -2400, z: -950, limit: 70 }
+];
+
+// ================= THREE.JS 3D SAHNA YARATISH =================
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1e293b);
+scene.fog = new THREE.FogExp2(0x1e293b, 0.0022);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 1500);
+
+// Yoritish
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
+dirLight.position.set(100, 180, 100);
+dirLight.castShadow = true;
+scene.add(dirLight);
+
+// Yer (Keng O'zbekiston dunyosi)
+const groundGeo = new THREE.PlaneGeometry(8000, 8000);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ================= YO'LLAR, VILOYAT POSTLARI, ZAPRAVKALAR, SVETOFORLAR =================
+const roads = [];
+const stations = []; // Zapravkalar (Metan, Propan, Benzin)
+const trafficLights = [];
+const ypxPosts = [];
+const trafficVehicles = [];
+
+function createRoad(x1, z1, x2, z2, width = 18) {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.sqrt(dx * dx + dz * dz);
+    const angle = Math.atan2(dx, dz);
+
+    const roadGeo = new THREE.PlaneGeometry(width, len);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, roughness: 0.8 });
+    const road = new THREE.Mesh(roadGeo, roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.rotation.z = -angle;
+    road.position.set((x1 + x2) / 2, 0.05, (z1 + z2) / 2);
+    scene.add(road);
+
+    // O'rta sariq chiziq
+    const lineGeo = new THREE.PlaneGeometry(0.4, len);
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const line = new THREE.Mesh(lineGeo, lineMat);
+    line.rotation.x = -Math.PI / 2;
+    line.rotation.z = -angle;
+    line.position.set((x1 + x2) / 2, 0.08, (z1 + z2) / 2);
+    scene.add(line);
+}
+
+// Viloyatlarni bog'lovchi katta trassalar
+createRoad(0, 1500, 0, -1500, 22);       // Markaziy trassa (Termiz - Samarqand - Jizzax - Toshkent)
+createRoad(-2500, -400, 1600, -1200, 20); // G'arb - Sharq magistrali (Nukus - Buxoro - Toshkent - Vodiy)
+createRoad(-1400, 350, 100, 0, 20);       // Samarqand - Navoiy - Buxoro yo'li
+createRoad(0, -1200, 1500, -1200, 20);    // Toshkent - Farg'ona - Andijon trassasi
+
+// Shahar ichidagi ko'chalar (Samarqand markazi)
+for (let i = -300; i <= 300; i += 150) {
+    createRoad(i, -400, i, 400, 16);
+    createRoad(-400, i, 400, i, 16);
+}
+
+// 3D Matnli belgi (Banner) yaratuvchi funksiya
+function createTextSign(text, bgColor = "#0f172a", textColor = "#fbbf24", width = 14, height = 4) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 140;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, 512, 140);
+    ctx.strokeStyle = textColor;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, 504, 132);
+    ctx.fillStyle = textColor;
+    ctx.font = 'bold 34px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 70);
+
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    return new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+}
+
+// Viloyat kirish arkalari va binolar
+REGIONS.forEach(reg => {
+    const arch = createTextSign(reg.name.toUpperCase(), "#0284c7", "#ffffff", 18, 4.5);
+    arch.position.set(reg.x, 7, reg.z - 25);
+    scene.add(arch);
+
+    // Har bir viloyat markazida binolar
+    for (let b = 0; b < 8; b++) {
+        const bx = reg.x + (Math.cos(b * 0.8) * (35 + b * 8));
+        const bz = reg.z + (Math.sin(b * 0.8) * (35 + b * 8));
+        const bh = 12 + (b % 4) * 8;
+        const bGeo = new THREE.BoxGeometry(14, bh, 14);
+        const bMat = new THREE.MeshStandardMaterial({ color: b % 2 === 0 ? 0x475569 : 0x334155 });
+        const building = new THREE.Mesh(bGeo, bMat);
+        building.position.set(bx, bh / 2, bz);
+        scene.add(building);
+    }
+});
+
+// METAN, PROPAN VA BENZIN ZAPRAVKALARI
+const fuelTypes = [
+    { name: "METAN ZAPRAVKA", color: "#16a34a", x: 16, z: -80 },
+    { name: "PROPAN ZAPRAVKA", color: "#2563eb", x: -16, z: -240 },
+    { name: "BENZIN AI-95", color: "#ea580c", x: 16, z: -520 },
+    { name: "METAN ZAPRAVKA", color: "#16a34a", x: -220, z: 30 },
+    { name: "PROPAN ZAPRAVKA", color: "#2563eb", x: 16, z: -980 }
+];
+
+fuelTypes.forEach(st => {
+    const group = new THREE.Group();
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 1.2, 16), new THREE.MeshStandardMaterial({ color: st.color }));
+    roof.position.y = 5.5;
+    group.add(roof);
+
+    const sign = createTextSign(st.name, st.color, "#ffffff", 11, 2.5);
+    sign.position.set(0, 6.2, 8.1);
+    group.add(sign);
+
+    // Ustunlar
+    [[-4, -6], [4, -6], [-4, 6], [4, 6]].forEach(p => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 5.5), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+        col.position.set(p[0], 2.75, p[1]);
+        group.add(col);
+    });
+
+    group.position.set(st.x, 0, st.z);
+    scene.add(group);
+    stations.push(st);
+});
+
+// SVETOFORLAR VA YPX POSTLARI
+function addTrafficLight(x, z) {
+    const group = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    pole.position.y = 3;
+    group.add(pole);
+
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.2, 0.8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    box.position.set(0, 5.2, 0);
+    group.add(box);
+
+    const redLight = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    redLight.position.set(0, 5.8, 0.42);
+    group.add(redLight);
+
+    const greenLight = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0x14532d }));
+    greenLight.position.set(0, 4.6, 0.42);
+    group.add(greenLight);
+
+    group.position.set(x, 0, z);
+    scene.add(group);
+    trafficLights.push({ group, redLight, greenLight, x, z, isRed: false });
+}
+
+addTrafficLight(10, -150);
+addTrafficLight(10, -450);
+addTrafficLight(10, -750);
+addTrafficLight(-150, 10);
+
+// YPX Xodimi va Posti
+function addYPXPost(x, z) {
+    const group = new THREE.Group();
+    // YPX mashinasi
+    const car = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 4.4), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    car.position.y = 0.8;
+    group.add(car);
+    const migalka = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 0.4), new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+    migalka.position.set(0, 1.6, 0);
+    group.add(migalka);
+
+    // YPX Xodimi (jiletda)
+    const officer = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.7), new THREE.MeshStandardMaterial({ color: 0xa3e635 }));
+    officer.position.set(-1.8, 0.85, 0);
+    group.add(officer);
+
+    const sign = createTextSign("YPX POST • TEZLIK 60", "#1d4ed8", "#ffffff", 7, 1.8);
+    sign.position.set(0, 3.2, 0);
+    group.add(sign);
+
+    group.position.set(x, 0, z);
+    scene.add(group);
+    ypxPosts.push({ x, z, migalka });
+}
+
+addYPXPost(12, -310);
+addYPXPost(12, -890);
+addYPXPost(-450, 12);
+
+// ================= O'YINCHINING 3D MASHINASI (TASHQI + REAL SALON) =================
+const playerCar = new THREE.Group();
+scene.add(playerCar);
+
+let carBodyMesh, steeringWheelMesh, leftBlinkerMesh, rightBlinkerMesh;
+
+function buildPlayerCar() {
+    while(playerCar.children.length > 0) playerCar.remove(playerCar.children[0]);
+
+    // Kuzov
+    const bodyMat = new THREE.MeshStandardMaterial({ color: gameState.carColor, metalness: 0.6, roughness: 0.25 });
+    carBodyMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 4.6), bodyMat);
+    carBodyMesh.position.y = 0.75;
+    carBodyMesh.castShadow = true;
+    playerCar.add(carBodyMesh);
+
+    // Salon kabinasi (oynali)
+    const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.45 });
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.75, 2.3), cabinMat);
+    cabin.position.set(0, 1.5, -0.2);
+    playerCar.add(cabin);
+
+    // Tom qismi
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 2.1), bodyMat);
+    roof.position.set(0, 1.9, -0.2);
+    playerCar.add(roof);
+
+    // Taksi shashkasi (tomda)
+    const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.3), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    taxiSign.position.set(0, 2.05, -0.1);
+    playerCar.add(taxiSign);
+
+    // Salon ichidagi Torpeda va Rul (1-shaxs ko'rinishi uchun)
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.45, 0.6), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+    dash.position.set(0, 1.15, 0.75);
+    playerCar.add(dash);
+
+    // Salon Monitori (3D ekranchasi)
+    const monitor3D = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    monitor3D.position.set(0, 1.38, 0.65);
+    playerCar.add(monitor3D);
+
+    // Rul
+    steeringWheelMesh = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 8, 20), new THREE.MeshStandardMaterial({ color: 0x090d16 }));
+    steeringWheelMesh.position.set(-0.45, 1.32, 0.45);
+    steeringWheelMesh.rotation.x = -0.35;
+    playerCar.add(steeringWheelMesh);
+
+    // Old faralar
+    const headLightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.1), headLightMat);
+    hl1.position.set(-0.7, 0.8, 2.31);
+    const hl2 = hl1.clone();
+    hl2.position.x = 0.7;
+    playerCar.add(hl1, hl2);
+
+    // Pavarotnik chiroqlari (Chap va O'ng)
+    leftBlinkerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.18, 0.12), new THREE.MeshBasicMaterial({ color: 0x451a03 }));
+    leftBlinkerMesh.position.set(-0.92, 0.8, 2.31);
+    rightBlinkerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.18, 0.12), new THREE.MeshBasicMaterial({ color: 0x451a03 }));
+    rightBlinkerMesh.position.set(0.92, 0.8, 2.31);
+    playerCar.add(leftBlinkerMesh, rightBlinkerMesh);
+
+    // G'ildiraklar
+    const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16 });
+    [[-0.95, 1.4], [0.95, 1.4], [-0.95, -1.4], [0.95, -1.4]].forEach(pos => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(pos[0], 0.38, pos[1]);
+        playerCar.add(w);
+    });
+}
+buildPlayerCar();
+playerCar.rotation.y = Math.PI; // Shimolga qarab turadi
+
+// ================= TRAFIK (AVTOBUS, FURA VA MASHINALAR QOIDA BILAN) =================
+function spawnTraffic() {
+    const types = [
+        { name: "Avtobus", w: 2.6, h: 3.1, l: 10.5, color: 0x16a34a, spd: 0.42 },
+        { name: "Fura", w: 2.7, h: 3.6, l: 13.0, color: 0xe2e8f0, spd: 0.38 },
+        { name: "Yengil", w: 1.9, h: 1.4, l: 4.3, color: 0x38bdf8, spd: 0.52 }
+    ];
+
+    for (let i = 0; i < 18; i++) {
+        const t = types[i % types.length];
+        const mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(t.w, t.h, t.l),
+            new THREE.MeshStandardMaterial({ color: t.color })
+        );
+        const lane = i % 2 === 0 ? 4.5 : -4.5;
+        const dir = i % 2 === 0 ? -1 : 1;
+        mesh.position.set(lane, t.h / 2, -100 - i * 95);
+        scene.add(mesh);
+        trafficVehicles.push({ mesh, spd: t.spd, dir, baseSpd: t.spd });
+    }
+}
+spawnTraffic();
+
+// ================= TAKSI ZAKAZ TIZIMI (ODAM OLISH VA TUSHIRISH) =================
+const orderState = {
+    active: true,
+    hasPassenger: false,
+    pickup: { x: 6, z: -60 },
+    dropoff: { x: 6, z: -600, name: "Jizzax viloyati" },
+    reward: 65000
+};
+
+const markerGeo = new THREE.CylinderGeometry(3.2, 3.2, 0.3, 24);
+const markerMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.7 });
+const questMarker = new THREE.Mesh(markerGeo, markerMat);
+questMarker.position.set(orderState.pickup.x, 0.2, orderState.pickup.z);
+scene.add(questMarker);
+
+// Yo'lovchi 3D odamchasi
+const passengerMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.35, 1.75),
+    new THREE.MeshStandardMaterial({ color: 0xfbbf24 })
+);
+passengerMesh.position.set(orderState.pickup.x + 2, 0.9, orderState.pickup.z);
+scene.add(passengerMesh);
+
+function generateNewOrder() {
+    const targetReg = REGIONS[Math.floor(Math.random() * REGIONS.length)];
+    orderState.hasPassenger = false;
+    orderState.pickup = {
+        x: playerCar.position.x + (Math.random() * 14 - 7),
+        z: playerCar.position.z - (80 + Math.random() * 120)
+    };
+    orderState.dropoff = {
+        x: targetReg.x + 5,
+        z: targetReg.z - 15,
+        name: targetReg.name
+    };
+    orderState.reward = Math.floor(35000 + Math.random() * 85000);
+
+    questMarker.position.set(orderState.pickup.x, 0.2, orderState.pickup.z);
+    questMarker.material.color.setHex(0x22c55e);
+    passengerMesh.visible = true;
+    passengerMesh.position.set(orderState.pickup.x + 2, 0.9, orderState.pickup.z);
+
+    updateOrderHUD();
+}
+
+function updateOrderHUD() {
+    const badge = document.getElementById('order-status-badge');
+    const route = document.getElementById('order-route');
+    const hint = document.getElementById('order-hint');
+    const price = document.getElementById('order-price');
+
+    price.innerText = `+${orderState.reward.toLocaleString()} so'm`;
+    if (!orderState.hasPassenger) {
+        badge.innerText = "🟢 MIJOZ KUTMOQDA";
+        badge.style.color = "#4ade80";
+        route.innerText = `Manzil: ${orderState.dropoff.name}`;
+        hint.innerText = "Yashil doira ichiga kelib sekinlashing";
+    } else {
+        badge.innerText = "🟡 YO'LOVCHI SALONDA";
+        badge.style.color = "#fbbf24";
+        route.innerText = `→ ${orderState.dropoff.name}`;
+        hint.innerText = "Qoidani buzmay manzilga yetkazing";
+    }
+}
+
+// ================= OB-HAVO ZARRALARI (QOR / YOMG'IR) =================
+const particleCount = 1200;
+const particleGeo = new THREE.BufferGeometry();
+const particlePositions = new Float32Array(particleCount * 3);
+for (let i = 0; i < particleCount * 3; i += 3) {
+    particlePositions[i] = (Math.random() - 0.5) * 160;
+    particlePositions[i + 1] = Math.random() * 50;
+    particlePositions[i + 2] = (Math.random() - 0.5) * 160;
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+const particleMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.45, transparent: true, opacity: 0.85 });
+const weatherParticles = new THREE.Points(particleGeo, particleMat);
+scene.add(weatherParticles);
+
+function setSeason(season) {
+    gameState.season = season;
+    if (season === 'winter') {
+        scene.background = new THREE.Color(0x1e293b);
+        scene.fog.color.setHex(0x1e293b);
+        groundMat.color.setHex(0x475569);
+        weatherParticles.visible = true;
+        particleMat.color.setHex(0xffffff);
+        particleMat.size = 0.5;
+        showToast("❄️ Qish fasli yoqildi: Qor yog'moqda");
+    } else if (season === 'autumn') {
+        scene.background = new THREE.Color(0x334155);
+        scene.fog.color.setHex(0x334155);
+        groundMat.color.setHex(0x3f3f46);
+        weatherParticles.visible = true;
+        particleMat.color.setHex(0x38bdf8);
+        particleMat.size = 0.35;
+        showToast("🌧️ Kuz fasli yoqildi: Yomg'ir yog'moqda");
+    } else if (season === 'spring') {
+        scene.background = new THREE.Color(0x38bdf8);
+        scene.fog.color.setHex(0x7dd3fc);
+        groundMat.color.setHex(0x15803d);
+        weatherParticles.visible = false;
+        showToast("🌸 Bahor fasli: Ochiq va iliq havo");
+    } else if (season === 'summer') {
+        scene.background = new THREE.Color(0x0284c7);
+        scene.fog.color.setHex(0x38bdf8);
+        groundMat.color.setHex(0xa16207);
+        weatherParticles.visible = false;
+        showToast("☀️ Yoz fasli: Issiq quyoshli kun");
+    }
+    closeModals();
+}
+
+// ================= BOSHQARUV TUGMALARI VA KLAVIATURA =================
+const keys = { left: false, right: false, gas: false, brake: false };
+
+function bindHoldBtn(id, keyName) {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyName] = true; el.classList.add('active'); });
+    el.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyName] = false; el.classList.remove('active'); });
+    el.addEventListener('mousedown', () => { keys[keyName] = true; el.classList.add('active'); });
+    el.addEventListener('mouseup', () => { keys[keyName] = false; el.classList.remove('active'); });
+    el.addEventListener('mouseleave', () => { keys[keyName] = false; el.classList.remove('active'); });
+}
+
+bindHoldBtn('btn-left', 'left');
+bindHoldBtn('btn-right', 'right');
+bindHoldBtn('btn-gas', 'gas');
+bindHoldBtn('btn-brake', 'brake');
+
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+    if (e.key === 'ArrowUp' || e.key === 'w') keys.gas = true;
+    if (e.key === 'ArrowDown' || e.key === 's') keys.brake = true;
+    if (e.key === 'q') toggleSignal('left');
+    if (e.key === 'e') toggleSignal('right');
+    if (e.key === 'c') toggleCameraView();
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+    if (e.key === 'ArrowUp' || e.key === 'w') keys.gas = false;
+    if (e.key === 'ArrowDown' || e.key === 's') keys.brake = false;
+});
+
+// ================= INTERFEYS VA FUNKSIYALAR =================
+function showToast(msg, isAlert = false) {
+    const t = document.getElementById('toast-alert');
+    t.innerText = msg;
+    t.style.borderColor = isAlert ? '#ef4444' : '#fbbf24';
+    t.style.color = isAlert ? '#fca5a5' : '#ffffff';
+    t.style.display = 'block';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
+
+function startGame() {
+    gameState.isPlaying = true;
+    document.getElementById('main-menu').style.display = 'none';
+    document.getElementById('game-hud').style.display = 'block';
+    updateOrderHUD();
+    showToast("🚕 Safar boshlandi! Mijoz oldiga boring.");
+}
+
+function exitToMenu() {
+    gameState.isPlaying = false;
+    document.getElementById('game-hud').style.display = 'none';
+    document.getElementById('main-menu').style.display = 'flex';
+    updateMoneyUI();
+}
+
+function toggleCameraView() {
+    gameState.cameraMode = gameState.cameraMode === 'third' ? 'interior' : 'third';
+    document.getElementById('cam-mode-text').innerText = gameState.cameraMode === 'interior' ? 'TASHQI' : 'SALON';
+    showToast(gameState.cameraMode === 'interior' ? "🎥 Salon ko'rinishi yoqildi" : "🎥 Tashqi kamera yoqildi");
+}
+
+function toggleCarMonitor() {
+    const mon = document.getElementById('car-monitor-overlay');
+    mon.style.display = mon.style.display === 'block' ? 'none' : 'block';
+}
+
+function loadYoutubeFromInput(inputId) {
+    const url = document.getElementById(inputId).value.trim();
+    if (!url) return showToast("⚠️ YouTube havolasini kiriting!", true);
+
+    let videoId = "";
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    if (match && match[2].length === 11) {
+        videoId = match[2];
+        document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+        closeModals();
+        if (gameState.isPlaying) {
+            document.getElementById('car-monitor-overlay').style.display = 'block';
+        }
+        showToast("📺 YouTube video salon monitoriga ulandi!");
+    } else {
+        showToast("⚠️ Noto'g'ri YouTube silka!", true);
+    }
+}
+
+function toggleSignal(type) {
+    if (type === 'left') {
+        gameState.signalLeft = !gameState.signalLeft;
+        gameState.signalRight = false;
+        gameState.hazard = false;
+    } else if (type === 'right') {
+        gameState.signalRight = !gameState.signalRight;
+        gameState.signalLeft = false;
+        gameState.hazard = false;
+    } else if (type === 'hazard') {
+        gameState.hazard = !gameState.hazard;
+        gameState.signalLeft = false;
+        gameState.signalRight = false;
+    }
+}
+
+function refuelCar() {
+    if (gameState.fuel >= 98) return showToast("⛽ Bak allaqachon to'la!");
+    if (gameState.money < 25000) return showToast("⚠️ Mablag' yetarli emas!", true);
+    gameState.money -= 25000;
+    gameState.fuel = 100;
+    updateMoneyUI();
+    showToast(`⛽ ${CARS[gameState.selectedCarIndex].fuelType} to'ldirildi! (-25 000 so'm)`);
+}
+
+function cycleCarColor() {
+    const colors = [0x991b1b, 0xffffff, 0x0f172a, 0x0284c7, 0xfbbf24, 0x16a34a];
+    const idx = (colors.indexOf(gameState.carColor) + 1) % colors.length;
+    gameState.carColor = colors[idx];
+    buildPlayerCar();
+    showToast("🎨 Mashina rangi yangilandi!");
+}
+
+function redeemPromo() {
+    const code = document.getElementById('promo-input').value.trim().toUpperCase();
+    if (!code) return;
+    if (gameState.usedPromos.includes(code)) {
+        return showToast("⚠️ Bu promokod ishlatilgan!", true);
+    }
+    const validCodes = { "UZB2027": 15000000, "SAMARQAND": 10000000, "TAXI777": 5000000 };
+    if (validCodes[code]) {
+        gameState.usedPromos.push(code);
+        gameState.money += validCodes[code];
+        updateMoneyUI();
+        closeModals();
+        showToast(`🎉 Tabriklaymiz! +${validCodes[code].toLocaleString()} so'm qo'shildi!`);
+    } else {
+        showToast("❌ Bunday promokod mavjud emas!", true);
+    }
+}
+
+function updateMoneyUI() {
+    document.getElementById('ui-money').innerText = gameState.money.toLocaleString();
+    document.getElementById('hud-money').innerText = gameState.money.toLocaleString();
+    document.getElementById('ui-trips').innerText = gameState.trips;
+    document.getElementById('ui-car-name').innerText = CARS[gameState.selectedCarIndex].name;
+    document.getElementById('fuel-type-label').innerText = CARS[gameState.selectedCarIndex].fuelType;
+}
+
+// Modallarni boshqarish
+function openModal(id) {
+    closeModals();
+    if (id === 'modal-salon') renderSalon();
+    if (id === 'modal-regions') renderRegions();
+    document.getElementById(id).style.display = 'flex';
+}
+
+function closeModals() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+}
+
+function renderSalon() {
+    const container = document.getElementById('salon-list');
+    container.innerHTML = '';
+    CARS.forEach((car, i) => {
+        const isSel = gameState.selectedCarIndex === i;
+        const div = document.createElement('div');
+        div.className = `car-item ${isSel ? 'selected' : ''}`;
+        div.innerHTML = `
+            <div style="font-weight: 800; font-size: 13px;">${car.name}</div>
+            <div style="font-size: 11px; color: #38bdf8;">Yoqilg'i: ${car.fuelType} • Max: ${car.maxSpd} km/s</div>
+            <div style="font-size: 12px; font-weight: 700; color: #fbbf24;">${car.owned ? 'SOTIB OLINGAN' : car.price.toLocaleString() + " so'm"}</div>
+            <button class="btn-action" onclick="selectOrBuyCar(${i})">${isSel ? 'TANLANGAN' : (car.owned ? 'MINISH' : 'SOTIB OLISH')}</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function selectOrBuyCar(index) {
+    const car = CARS[index];
+    if (car.owned) {
+        gameState.selectedCarIndex = index;
+        gameState.maxSpeed = car.maxSpd;
+        buildPlayerCar();
+        updateMoneyUI();
+        renderSalon();
+        showToast(`🚘 ${car.name} tanlandi!`);
+    } else {
+        if (gameState.money >= car.price) {
+            gameState.money -= car.price;
+            car.owned = true;
+            selectOrBuyCar(index);
+        } else {
+            showToast("⚠️ Mablag' yetarli emas!", true);
+        }
+    }
+}
+
+function renderRegions() {
+    const container = document.getElementById('regions-list');
+    container.innerHTML = '';
+    REGIONS.forEach(reg => {
+        const btn = document.createElement('button');
+        btn.className = 'region-btn';
+        btn.innerHTML = `<div style="color: #fbbf24;">📍 ${reg.name}</div><div style="font-size: 10px; color: #94a3b8;">${reg.city}</div>`;
+        btn.onclick = () => {
+            playerCar.position.set(reg.x, 0, reg.z);
+            gameState.speed = 0;
+            gameState.currentRegion = reg.name;
+            document.getElementById('menu-current-region').innerText = `📍 ${reg.name}`;
+            closeModals();
+            showToast(`🗺️ ${reg.name} (${reg.city}) ga o'tdingiz!`);
+        };
+        container.appendChild(btn);
+    });
+}
+
+// ================= REAL MINI-XARITA (GPS) CHIZISH =================
+const miniCanvas = document.getElementById('minimap-canvas');
+const mCtx = miniCanvas.getContext('2d');
+
+function drawMinimap() {
+    mCtx.fillStyle = '#0f172a';
+    mCtx.fillRect(0, 0, 160, 160);
+
+    const cx = 80, cy = 80;
+    const scale = 0.25;
+
+    // Yo'llar chizmasi
+    mCtx.strokeStyle = '#334155';
+    mCtx.lineWidth = 6;
+    mCtx.beginPath();
+    mCtx.moveTo(cx - playerCar.position.x * scale, 0);
+    mCtx.lineTo(cx - playerCar.position.x * scale, 160);
+    mCtx.stroke();
+
+    // Manzil nuqtasi (Yashil yoki Sariq)
+    const target = orderState.hasPassenger ? orderState.dropoff : orderState.pickup;
+    const tx = cx + (target.x - playerCar.position.x) * scale;
+    const ty = cy + (target.z - playerCar.position.z) * scale;
+
+    mCtx.fillStyle = orderState.hasPassenger ? '#fbbf24' : '#22c55e';
+    mCtx.beginPath();
+    mCtx.arc(Math.max(10, Math.min(150, tx)), Math.max(10, Math.min(150, ty)), 5, 0, Math.PI * 2);
+    mCtx.fill();
+
+    // O'yinchi mashinasi (Markazda)
+    mCtx.save();
+    mCtx.translate(cx, cy);
+    mCtx.rotate(-playerCar.rotation.y + Math.PI);
+    mCtx.fillStyle = '#38bdf8';
+    mCtx.beginPath();
+    mCtx.moveTo(0, -7);
+    mCtx.lineTo(5, 6);
+    mCtx.lineTo(-5, 6);
+    mCtx.closePath();
+    mCtx.fill();
+    mCtx.restore();
+}
+
+// ================= ASOSIY O'YIN TSIKLI (FIZIKA, QOIDALAR, YPX, SVETOFOR) =================
+let clock = new THREE.Clock();
+let lightTimer = 0;
+
+function animate() {
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+
+    // Ob-havo zarralari harakati
+    if (weatherParticles.visible) {
+        const pos = weatherParticles.geometry.attributes.position.array;
+        for (let i = 1; i < pos.length; i += 3) {
+            pos[i] -= (gameState.season === 'autumn' ? 28 : 10) * dt;
+            if (pos[i] < 0) pos[i] = 50;
+        }
+        weatherParticles.position.set(playerCar.position.x, 0, playerCar.position.z);
+        weatherParticles.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // Svetoforlar almashishi
+    lightTimer += dt;
+    if (lightTimer > 8) {
+        lightTimer = 0;
+        trafficLights.forEach(tl => {
+            tl.isRed = !tl.isRed;
+            tl.redLight.material.color.setHex(tl.isRed ? 0xef4444 : 0x450a0a);
+            tl.greenLight.material.color.setHex(!tl.isRed ? 0x22c55e : 0x14532d);
+        });
+    }
+
+    // Pavarotnik miltillashi
+    gameState.blinkTimer += dt;
+    if (gameState.blinkTimer > 0.4) {
+        gameState.blinkTimer = 0;
+        gameState.blinkState = !gameState.blinkState;
+
+        const lOn = (gameState.signalLeft || gameState.hazard) && gameState.blinkState;
+        const rOn = (gameState.signalRight || gameState.hazard) && gameState.blinkState;
+
+        leftBlinkerMesh.material.color.setHex(lOn ? 0xfbbf24 : 0x451a03);
+        rightBlinkerMesh.material.color.setHex(rOn ? 0xfbbf24 : 0x451a03);
+
+        document.getElementById('sig-left').classList.toggle('blinking', lOn && !gameState.hazard);
+        document.getElementById('sig-right').classList.toggle('blinking', rOn && !gameState.hazard);
+        document.getElementById('sig-hazard').classList.toggle('hazard-blinking', gameState.hazard && gameState.blinkState);
+    }
+
+    // Trafik mashinalari (Avtobus, Fura qoidaga rioya qilib yuradi)
+    trafficVehicles.forEach(tv => {
+        tv.mesh.position.z += tv.spd * tv.dir;
+        if (tv.mesh.position.z > 600) tv.mesh.position.z = -1400;
+        if (tv.mesh.position.z < -1500) tv.mesh.position.z = 500;
+    });
+
+    if (!gameState.isPlaying) {
+        // Asosiy menyuda mashina atrofida chiroyli aylanuvchi kamera
+        const t = Date.now() * 0.0004;
+        camera.position.set(
+            playerCar.position.x + Math.sin(t) * 6.5,
+            2.6,
+            playerCar.position.z + Math.cos(t) * 6.5
+        );
+        camera.lookAt(playerCar.position.x, 1.1, playerCar.position.z);
+    } else {
+        // HAYDASH FIZIKASI
+        if (keys.gas && gameState.fuel > 0) {
+            gameState.speed = Math.min(gameState.maxSpeed, gameState.speed + 48 * dt);
+            gameState.fuel = Math.max(0, gameState.fuel - 0.35 * dt);
+        } else if (keys.brake) {
+            gameState.speed = Math.max(-35, gameState.speed - 75 * dt);
+        } else {
+            // Tabiiy sekinlashish
+            gameState.speed *= 0.975;
+            if (Math.abs(gameState.speed) < 0.3) gameState.speed = 0;
+        }
+
+        // Rul burilishi
+        const steerTarget = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+        gameState.steering += (steerTarget - gameState.steering) * 8 * dt;
+        if (steeringWheelMesh) steeringWheelMesh.rotation.z = gameState.steering * 1.4;
+
+        if (Math.abs(gameState.speed) > 0.5) {
+            const dirSign = gameState.speed >= 0 ? 1 : -1;
+            playerCar.rotation.y += gameState.steering * 1.6 * dt * dirSign;
+        }
+
+        const moveDist = (gameState.speed * 0.28) * dt;
+        playerCar.position.x += Math.sin(playerCar.rotation.y) * moveDist;
+        playerCar.position.z += Math.cos(playerCar.rotation.y) * moveDist;
+
+        // Kamera pozitsiyasi (Tashqi yoki Real Salon)
+        if (gameState.cameraMode === 'interior') {
+            const camOffset = new THREE.Vector3(-0.42, 1.52, -0.15);
+            camOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerCar.rotation.y);
+            camera.position.copy(playerCar.position).add(camOffset);
+
+            const lookTarget = new THREE.Vector3(-0.35, 1.45, 10);
+            lookTarget.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerCar.rotation.y);
+            camera.lookAt(playerCar.position.clone().add(lookTarget));
+        } else {
+            const camOffset = new THREE.Vector3(0, 3.2, -7.2);
+            camOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerCar.rotation.y);
+            camera.position.lerp(playerCar.position.clone().add(camOffset), 0.15);
+            camera.lookAt(playerCar.position.x, 1.3, playerCar.position.z);
+        }
+
+        // HUD Spidometr va Yoqilg'i yangilash
+        const absSpd = Math.round(Math.abs(gameState.speed));
+        document.getElementById('hud-speed').innerText = absSpd;
+        document.getElementById('fuel-bar').style.width = `${gameState.fuel}%`;
+        document.getElementById('fuel-percent').innerText = `${Math.round(gameState.fuel)}%`;
+
+        // Eng yaqin viloyatni aniqlash
+        let nearestReg = REGIONS[0];
+        let minDist = Infinity;
+        REGIONS.forEach(r => {
+            const d = Math.hypot(playerCar.position.x - r.x, playerCar.position.z - r.z);
+            if (d < minDist) { minDist = d; nearestReg = r; }
+        });
+        document.getElementById('hud-location').innerText = `📍 ${nearestReg.name} • ${nearestReg.city}`;
+        document.getElementById('minimap-region-text').innerText = nearestReg.name.toUpperCase();
+        document.getElementById('speed-limit-sign').innerText = nearestReg.limit;
+
+        // SHTRAF VA QOIDA BUZARLIQ TEKSHIRUVI (YPX va Svetofor)
+        if (gameState.fineCooldown > 0) gameState.fineCooldown -= dt;
+        else {
+            // YPX oldida tezlikni oshirish
+            ypxPosts.forEach(post => {
+                const d = Math.hypot(playerCar.position.x - post.x, playerCar.position.z - post.z);
+                if (d < 22 && absSpd > nearestReg.limit + 10) {
+                    gameState.money = Math.max(0, gameState.money - 340000);
+                    gameState.fineCooldown = 6;
+                    updateMoneyUI();
+                    showToast(`🚨 YPX RADAR SHTRAFI! Tezlik ${absSpd} km/s (-340 000 so'm)`, true);
+                }
+            });
+
+            // Qizil chiroqdan o'tish
+            trafficLights.forEach(tl => {
+                const d = Math.hypot(playerCar.position.x - tl.x, playerCar.position.z - tl.z);
+                if (d < 14 && tl.isRed && absSpd > 15) {
+                    gameState.money = Math.max(0, gameState.money - 680000);
+                    gameState.fineCooldown = 6;
+                    updateMoneyUI();
+                    showToast("🚨 SHTRAF: Qizil chiroqdan o'tdingiz! (-680 000 so'm)", true);
+                }
+            });
+        }
+
+        // Zapravkaga kirishni tekshirish
+        stations.forEach(st => {
+            const d = Math.hypot(playerCar.position.x - st.x, playerCar.position.z - st.z);
+            if (d < 10 && absSpd < 5 && gameState.fuel < 95) {
+                refuelCar();
+            }
+        });
+
+        // Yo'lovchi olish va tushirish
+        const target = orderState.hasPassenger ? orderState.dropoff : orderState.pickup;
+        const distToTarget = Math.hypot(playerCar.position.x - target.x, playerCar.position.z - target.z);
+        if (distToTarget < 7 && absSpd < 12) {
+            if (!orderState.hasPassenger) {
+                orderState.hasPassenger = true;
+                passengerMesh.visible = false;
+                questMarker.position.set(orderState.dropoff.x, 0.2, orderState.dropoff.z);
+                questMarker.material.color.setHex(0xfbbf24);
+                updateOrderHUD();
+                showToast(`🚕 Yo'lovchi o'tirdi! Manzil: ${orderState.dropoff.name}`);
+            } else {
+                gameState.money += orderState.reward;
+                gameState.trips += 1;
+                updateMoneyUI();
+                showToast(`💰 Manzilga yetib keldingiz! +${orderState.reward.toLocaleString()} so'm`);
+                generateNewOrder();
+            }
+        }
+
+        drawMinimap();
+    }
+
+    renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+updateMoneyUI();
+animate();
+</script>
+</body>
+</html>
